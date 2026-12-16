@@ -19,6 +19,7 @@ that look real, while a discriminator ("the art critic") learns
 to tell real images apart from fakes.
 """
 
+import torch
 import torch.nn as nn
 
 # custom weights initialization called on netG and netD

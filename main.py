@@ -34,6 +34,8 @@ from model import weights_init
 from model import Generator
 from model import Discriminator
 
+nz = 100
+
 parser = argparse.ArgumentParser()
 parser.add_argument('--dataroot', type=str, default='./dataset', help='path to dataset')
 parser.add_argument('--workers', type=int, help='number of data loading workers', default=4)
@@ -68,7 +70,7 @@ if torch.cuda.is_available() and not opt.cuda:
 
 device = torch.device("cuda:0" if opt.cuda else "cpu")
 
-fixed_noise = torch.randn(64, 100, 1, 1, device=device)
+fixed_noise = torch.randn(64, nz, 1, 1, device=device)
 
 
 def train():
@@ -115,7 +117,7 @@ def train():
     ################################################
     #           Binary Cross Entropy
     ################################################
-    criterion = nn.BCEWithLogitsLoss()
+    criterion = nn.BCELoss()
 
     ################################################
     #            Use Adam optimizer
@@ -147,8 +149,8 @@ def train():
             batch_size = real_data.size(0)
 
             # real data label is 1, fake data label is 0.
-            real_label = torch.full((batch_size,), 1, device=device)
-            fake_label = torch.full((batch_size,), 0, device=device)
+            real_label = torch.full((batch_size,), 1.0, device=device)
+            fake_label = torch.full((batch_size,), 0.0, device=device)
 
             output = netD(real_data).view(-1)
             errD_real = criterion(output, real_label)
@@ -209,7 +211,7 @@ def generate():
   print(f"Load model successful!")
   with torch.no_grad():
     for i in range(64):
-      z = torch.randn(1, 100, 1, 1, device=device)
+      z = torch.randn(1, nz, 1, 1, device=device)
       fake = netG(z).detach().cpu()
       vutils.save_image(fake, f"unknown/fake_{i + 1:04d}.png", normalize=True)
   print("Images have been generated!")
